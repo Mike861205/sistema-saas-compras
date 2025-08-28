@@ -1,0 +1,23 @@
+# Dockerfile para desarrollo del frontend
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Instalar dependencias globales
+RUN npm install -g vite
+
+# Copiar archivos de configuración
+COPY package*.json ./
+COPY vite.config.ts ./
+COPY tsconfig*.json ./
+COPY tailwind.config.js ./
+COPY postcss.config.js ./
+
+# Instalar dependencias
+RUN npm install
+
+# Exponer puerto
+EXPOSE 3000
+
+# Comando de desarrollo
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

@@ -1,0 +1,16 @@
+node_modules
+npm-debug.log
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+dist
+.git
+.gitignore
+Dockerfile
+.dockerignore
+README.md
+.vscode
+# Prisma generated files
+node_modules/.prisma
+node_modules/@prisma

@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role     @default(USER)
+  tenantId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Producto {
+  id          String   @id @default(cuid())
+  nombre      String
+  costo       Float
+  precio      Float
+  utilidad    Float
+  margen      Float    @default(0)
+  stock       Int      @default(0)
+  categoria   String?
+  proveedorId String?
+  tenantId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  proveedor Proveedor? @relation(fields: [proveedorId], references: [id], onDelete: SetNull)
+  ordenes   Orden[]
+
+  @@map("productos")
+}
+
+model Proveedor {
+  id        String   @id @default(cuid())
+  nombre    String
+  contacto  String?
+  email     String?
+  telefono  String?
+  tenantId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  productos Producto[]
+
+  @@map("proveedores")
+}
+
+model Orden {
+  id        String   @id @default(cuid())
+  productoId String
+  cantidad  Int
+  total     Float
+  tenantId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  producto Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+
+  @@map("ordenes")
+}
+
+model Transaccion {
+  id          String   @id @default(cuid())
+  tipo        TipoTransaccion
+  monto       Float
+  descripcion String?
+  fecha       DateTime @default(now())
+  tenantId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("transacciones")
+}
+
+enum Role {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum TipoTransaccion {
+  INGRESO
+  EGRESO
+  COMPRA
+  VENTA
+}
